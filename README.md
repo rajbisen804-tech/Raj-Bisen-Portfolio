@@ -127,7 +127,7 @@ Interested in:
 ## 🤝 Connect With Me
 
 - LinkedIn: [https://www.linkedin.com/in/raj-bisen6266](https://www.linkedin.com/in/raj-bisen6266)
-- GitHub: ADD_YOUR_GITHUB_PROFILE_URL
+- GitHub: https://github.com/rajbisen804-tech
 - Portfolio: [https://raj-bisen-portfolio.vercel.app](https://raj-bisen-portfolio.vercel.app)
 
 ---
