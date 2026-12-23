@@ -49,81 +49,83 @@ export default function StopLandmarks() {
         const renderRealisticBuilding = () => {
           switch (sp.stopId) {
             case "about":
-              // Highway Welcome Villa & Portrait Pavilion
+              // Low-Rise Warm Travertine Welcome Pavilion
               return (
                 <group>
-                  <mesh position={[0, 0.2, 0.4]} receiveShadow>
-                    <boxGeometry args={[9.4, 0.4, 7.6]} />
+                  <mesh position={[0, 0.18, 0]} receiveShadow>
+                    <boxGeometry args={[9.4, 0.36, 6.2]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.88} />
                   </mesh>
-                  <mesh position={[0, 2.3, -0.4]} castShadow={allowShadows} receiveShadow>
-                    <boxGeometry args={[7.4, 4.0, 5.2]} />
-                    <meshStandardMaterial map={concreteTex} roughness={0.85} />
+                  <mesh position={[0, 2.0, -0.4]} castShadow={allowShadows} receiveShadow>
+                    <boxGeometry args={[7.4, 3.4, 4.2]} />
+                    <meshStandardMaterial map={concreteTex} roughness={0.84} />
                   </mesh>
-                  <mesh position={[0, 4.45, 0.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[8.2, 0.35, 6.6]} />
-                    <meshStandardMaterial color="#272c35" roughness={0.6} metalness={0.4} />
+                  <mesh position={[0, 3.85, 0.1]} castShadow={allowShadows}>
+                    <boxGeometry args={[8.4, 0.32, 5.4]} />
+                    <meshStandardMaterial color="#333942" roughness={0.58} metalness={0.35} />
                   </mesh>
-                  <mesh position={[-2.4, 2.2, 2.24]}>
-                    <boxGeometry args={[1.6, 2.6, 0.14]} />
-                    <meshStandardMaterial color="#182230" metalness={0.7} roughness={0.18} />
-                  </mesh>
-                  <mesh position={[1.8, 2.3, 2.24]}>
-                    <boxGeometry args={[1.8, 2.2, 0.12]} />
-                    <meshStandardMaterial map={glassTex} metalness={0.65} roughness={0.2} />
+                  <mesh position={[0, 1.9, 1.75]}>
+                    <boxGeometry args={[4.4, 2.3, 0.1]} />
+                    <meshStandardMaterial
+                      map={glassTex}
+                      metalness={0.5}
+                      roughness={0.2}
+                      emissiveMap={glassTex}
+                      emissive="#fef3c7"
+                      emissiveIntensity={isNight ? 0.5 : 0.1}
+                    />
                   </mesh>
                 </group>
               );
 
             case "education":
-              // SISTec-R Sandstone Academic Wing & Gatehouse
+              // SISTec-R Warm Sandstone Campus Arch Pavilion
               return (
                 <group>
-                  <mesh position={[0, 0.2, 0]} receiveShadow>
-                    <boxGeometry args={[10.2, 0.4, 7.8]} />
+                  <mesh position={[0, 0.18, 0]} receiveShadow>
+                    <boxGeometry args={[9.6, 0.36, 6.4]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.9} />
                   </mesh>
-                  <mesh position={[-2.8, 3.0, -0.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[3.4, 5.8, 4.6]} />
+                  <mesh position={[-2.6, 2.5, -0.2]} castShadow={allowShadows}>
+                    <boxGeometry args={[2.8, 4.6, 3.8]} />
                     <meshStandardMaterial map={sandstoneTex} roughness={0.85} />
                   </mesh>
-                  <mesh position={[2.8, 3.0, -0.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[3.4, 5.8, 4.6]} />
+                  <mesh position={[2.6, 2.5, -0.2]} castShadow={allowShadows}>
+                    <boxGeometry args={[2.8, 4.6, 3.8]} />
                     <meshStandardMaterial map={sandstoneTex} roughness={0.85} />
                   </mesh>
-                  <mesh position={[0, 5.4, -0.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[9.4, 1.3, 4.8]} />
+                  <mesh position={[0, 4.6, -0.2]} castShadow={allowShadows}>
+                    <boxGeometry args={[8.8, 0.9, 4.0]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.8} />
-                  </mesh>
-                  <mesh position={[0, 2.5, 2.1]}>
-                    <boxGeometry args={[2.2, 3.4, 0.2]} />
-                    <meshStandardMaterial map={glassTex} roughness={0.22} metalness={0.6} />
                   </mesh>
                 </group>
               );
 
             case "skills":
-              // Modern Steel-Span Highway Tech & Auto Service Canopy
+              // Steel-Canopy Wayside Engineering Pavilion
               return (
                 <group>
                   <mesh position={[0, 0.16, 0]} receiveShadow>
-                    <boxGeometry args={[10.4, 0.32, 7.8]} />
-                    <meshStandardMaterial color="#383d46" roughness={0.86} />
+                    <boxGeometry args={[9.8, 0.32, 6.2]} />
+                    <meshStandardMaterial map={concreteTex} roughness={0.86} />
                   </mesh>
-                  <mesh position={[0, 2.4, -1.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[8.4, 4.6, 4.2]} />
-                    <meshStandardMaterial map={glassTex} roughness={0.3} metalness={0.5} />
+                  <mesh position={[0, 2.0, -0.6]} castShadow={allowShadows}>
+                    <boxGeometry args={[7.4, 3.6, 3.4]} />
+                    <meshStandardMaterial
+                      map={sandstoneTex}
+                      roughness={0.78}
+                    />
                   </mesh>
-                  <mesh position={[0, 4.8, 0.8]} castShadow={allowShadows}>
-                    <boxGeometry args={[10.6, 0.55, 6.8]} />
-                    <meshStandardMaterial color="#334155" metalness={0.75} roughness={0.35} />
+                  <mesh position={[0, 4.0, 0.3]} castShadow={allowShadows}>
+                    <boxGeometry args={[9.6, 0.42, 5.4]} />
+                    <meshStandardMaterial color="#475569" metalness={0.72} roughness={0.35} />
                   </mesh>
-                  <mesh position={[-4.2, 2.4, 3.4]}>
-                    <cylinderGeometry args={[0.18, 0.22, 4.6, 10]} />
+                  <mesh position={[-3.6, 2.0, 2.3]}>
+                    <cylinderGeometry args={[0.16, 0.2, 3.8, 12]} />
                     <meshStandardMaterial color="#94a3b8" metalness={0.82} />
                   </mesh>
-                  <mesh position={[4.2, 2.4, 3.4]}>
-                    <cylinderGeometry args={[0.18, 0.22, 4.6, 10]} />
+                  <mesh position={[3.6, 2.0, 2.3]}>
+                    <cylinderGeometry args={[0.16, 0.2, 3.8, 12]} />
                     <meshStandardMaterial color="#94a3b8" metalness={0.82} />
                   </mesh>
                 </group>
@@ -131,80 +133,92 @@ export default function StopLandmarks() {
 
             case "internships":
             case "projects":
-              // Curtain-Wall Commercial Glass Showroom / Tech Park Plaza
+              // Sunlit Architectural Timber & Stone Innovation Wing (no giant dark-blue wall!)
               return (
                 <group>
-                  <mesh position={[0, 0.2, 0]} receiveShadow>
-                    <boxGeometry args={[11.2, 0.4, 8.2]} />
+                  <mesh position={[0, 0.18, 0]} receiveShadow>
+                    <boxGeometry args={[10.2, 0.36, 6.4]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.88} />
                   </mesh>
-                  <mesh
-                    position={[-1.4, sp.stopId === "projects" ? 6.2 : 4.8, -0.4]}
-                    castShadow={allowShadows}
-                  >
-                    <boxGeometry
-                      args={[6.4, sp.stopId === "projects" ? 12.2 : 9.4, 5.4]}
-                    />
+                  <mesh position={[-1.4, 2.6, -0.4]} castShadow={allowShadows}>
+                    <boxGeometry args={[5.8, 4.8, 4.0]} />
+                    <meshStandardMaterial map={sandstoneTex} roughness={0.8} />
+                  </mesh>
+                  <mesh position={[-1.4, 2.6, 1.65]}>
+                    <boxGeometry args={[4.4, 3.4, 0.1]} />
                     <meshStandardMaterial
                       map={glassTex}
-                      roughness={0.18}
-                      metalness={0.72}
+                      roughness={0.2}
+                      metalness={0.55}
                       emissiveMap={glassTex}
-                      emissive="#ffffff"
-                      emissiveIntensity={isNight ? 0.55 : 0.08}
+                      emissive="#fef3c7"
+                      emissiveIntensity={isNight ? 0.55 : 0.12}
                     />
                   </mesh>
-                  <mesh position={[3.2, 3.2, 0.2]} castShadow={allowShadows}>
-                    <boxGeometry args={[3.8, 6.2, 4.6]} />
-                    <meshStandardMaterial map={concreteTex} roughness={0.8} />
-                  </mesh>
-                  <mesh position={[0, 1.8, 2.4]}>
-                    <boxGeometry args={[7.2, 0.28, 1.6]} />
-                    <meshStandardMaterial color="#1e293b" metalness={0.7} />
+                  <mesh position={[2.9, 2.1, -0.1]} castShadow={allowShadows}>
+                    <boxGeometry args={[3.2, 3.8, 3.8]} />
+                    <meshStandardMaterial map={concreteTex} roughness={0.82} />
                   </mesh>
                 </group>
               );
 
             case "certifications":
             case "achievements":
-              // Architectural Concrete & Glass Institutional Hall
+              // Architectural Concrete & Warm Glass Gallery Hall
               return (
                 <group>
-                  <mesh position={[0, 0.2, 0]} receiveShadow>
-                    <boxGeometry args={[9.8, 0.4, 7.6]} />
+                  <mesh position={[0, 0.18, 0]} receiveShadow>
+                    <boxGeometry args={[9.4, 0.36, 6.2]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.88} />
                   </mesh>
-                  <mesh position={[0, 3.4, -0.3]} castShadow={allowShadows}>
-                    <boxGeometry args={[8.2, 6.6, 5.0]} />
+                  <mesh position={[0, 2.4, -0.4]} castShadow={allowShadows}>
+                    <boxGeometry args={[7.8, 4.4, 4.0]} />
                     <meshStandardMaterial map={sandstoneTex} roughness={0.84} />
                   </mesh>
-                  <mesh position={[0, 3.4, 2.24]}>
-                    <boxGeometry args={[5.4, 4.8, 0.14]} />
-                    <meshStandardMaterial map={glassTex} roughness={0.22} metalness={0.65} />
+                  <mesh position={[0, 2.3, 1.65]}>
+                    <boxGeometry args={[5.0, 2.8, 0.1]} />
+                    <meshStandardMaterial
+                      map={glassTex}
+                      roughness={0.22}
+                      metalness={0.55}
+                      emissiveMap={glassTex}
+                      emissive="#fef3c7"
+                      emissiveIntensity={isNight ? 0.45 : 0.08}
+                    />
                   </mesh>
                 </group>
               );
 
             case "contact":
-              // Highway Terminus Overlook Tower & Modern Comms Wing
+              // Highway Overlook Lounge Pavilion + Slim Comms Mast
               return (
                 <group>
-                  <mesh position={[0, 0.2, 0]} receiveShadow>
-                    <boxGeometry args={[10.4, 0.4, 7.8]} />
+                  <mesh position={[0, 0.18, 0]} receiveShadow>
+                    <boxGeometry args={[9.6, 0.36, 6.2]} />
                     <meshStandardMaterial map={concreteTex} roughness={0.88} />
                   </mesh>
-                  <mesh position={[0, 3.6, -0.4]} castShadow={allowShadows}>
-                    <boxGeometry args={[7.8, 7.0, 5.2]} />
-                    <meshStandardMaterial map={glassTex} roughness={0.22} metalness={0.65} />
+                  <mesh position={[0, 2.3, -0.4]} castShadow={allowShadows}>
+                    <boxGeometry args={[7.4, 4.2, 4.0]} />
+                    <meshStandardMaterial map={concreteTex} roughness={0.82} />
                   </mesh>
-                  {/* Rooftop Comms Mast */}
-                  <mesh position={[2.2, 8.8, -0.4]}>
-                    <cylinderGeometry args={[0.1, 0.22, 4.2, 8]} />
+                  <mesh position={[0, 2.3, 1.64]}>
+                    <boxGeometry args={[4.8, 2.6, 0.1]} />
+                    <meshStandardMaterial
+                      map={glassTex}
+                      roughness={0.2}
+                      metalness={0.55}
+                      emissiveMap={glassTex}
+                      emissive="#fef3c7"
+                      emissiveIntensity={isNight ? 0.5 : 0.1}
+                    />
+                  </mesh>
+                  <mesh position={[2.8, 5.8, -0.4]}>
+                    <cylinderGeometry args={[0.08, 0.16, 3.2, 8]} />
                     <meshStandardMaterial color="#94a3b8" metalness={0.85} />
                   </mesh>
-                  <mesh position={[2.2, 10.9, -0.4]}>
-                    <sphereGeometry args={[0.24, 10, 10]} />
-                    <meshBasicMaterial color="#fb7185" />
+                  <mesh position={[2.8, 7.5, -0.4]}>
+                    <sphereGeometry args={[0.2, 10, 10]} />
+                    <meshBasicMaterial color="#a855f7" />
                   </mesh>
                 </group>
               );
@@ -215,42 +229,40 @@ export default function StopLandmarks() {
           <group
             key={sp.stopId}
             position={[sp.point.position.x, 0, sp.point.position.z]}
-            rotation={[0, sp.point.headingY + Math.PI / 2, 0]}
+            rotation={[0, sp.point.headingY - Math.PI / 2, 0]}
             onClick={(e: ThreeEvent<MouseEvent>) => {
               e.stopPropagation();
               driveToStopIndex(idx);
             }}
           >
-            {/* Paved Expressway Pull-Off Concrete/Asphalt Pad */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 3.8]} receiveShadow>
-              <planeGeometry args={[12.5, 7.6]} />
-              <meshStandardMaterial color="#343840" roughness={0.85} />
+            {/* Pull-off Paved Forecourt safely 15m+ clear of highway centerline */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 4.4]} receiveShadow>
+              <planeGeometry args={[12.5, 7.4]} />
+              <meshStandardMaterial color="#515763" roughness={0.86} />
             </mesh>
 
             {renderRealisticBuilding()}
 
-            {/* Overhead NH-28 Green Highway Directional Sign facing oncoming road */}
-            <group position={[0, 0, 5.2]} rotation={[0, -Math.PI / 2, 0]}>
-              <mesh position={[0, 3.2, 0]} castShadow={allowShadows}>
-                <cylinderGeometry args={[0.14, 0.18, 6.4, 8]} />
+            {/* Roadside NH Directional Totem Sign cleanly outside road shoulder */}
+            <group position={[0, 0, 12.2]} rotation={[0, -Math.PI / 2, 0]}>
+              <mesh position={[0, 2.5, 0]} castShadow={allowShadows}>
+                <cylinderGeometry args={[0.12, 0.16, 5.0, 10]} />
                 <meshStandardMaterial color="#64748b" metalness={0.82} roughness={0.32} />
               </mesh>
-              <mesh position={[0, 5.8, 0.16]}>
-                <boxGeometry args={[8.4, 2.2, 0.16]} />
+              <mesh position={[0, 4.4, 0.16]}>
+                <boxGeometry args={[6.4, 1.7, 0.14]} />
                 <meshStandardMaterial color="#1e293b" metalness={0.5} />
               </mesh>
-              <mesh position={[0, 5.8, 0.25]}>
-                <planeGeometry args={[8.1, 2.02]} />
+              <mesh position={[0, 4.4, 0.24]}>
+                <planeGeometry args={[6.15, 1.54]} />
                 <meshBasicMaterial map={signTex} side={THREE.DoubleSide} />
               </mesh>
-              {/* Destination Signboard Warm Illumination Strip */}
-              <mesh position={[0, 6.95, 0.28]}>
-                <boxGeometry args={[7.4, 0.09, 0.14]} />
+              <mesh position={[0, 5.32, 0.22]}>
+                <boxGeometry args={[5.8, 0.08, 0.12]} />
                 <meshBasicMaterial color={isNight ? "#fef08a" : "#e2e8f0"} />
               </mesh>
-              {/* Subtle glowing beacon light indicating unvisited / visited status */}
-              <mesh position={[0, 7.1, 0.18]}>
-                <sphereGeometry args={[0.24, 12, 12]} />
+              <mesh position={[0, 5.65, 0.18]}>
+                <sphereGeometry args={[0.2, 12, 12]} />
                 <meshBasicMaterial color={isVisited ? "#22c55e" : sp.accent} />
               </mesh>
             </group>

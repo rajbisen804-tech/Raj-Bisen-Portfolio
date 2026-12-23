@@ -20,7 +20,7 @@ export default function CinematicLoader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [pct, setPct] = useState(0);
+  const [pct, setPct] = useState(1);
 
   useEffect(() => {
     if (loadingDone) return undefined;
@@ -30,18 +30,25 @@ export default function CinematicLoader() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
-      setPct(100);
-      const tid = window.setTimeout(finishLoading, 260);
-      return () => window.clearTimeout(tid);
+      let val = 1;
+      const iv = window.setInterval(() => {
+        val = Math.min(100, val + 12);
+        setPct(val);
+        if (val >= 100) {
+          window.clearInterval(iv);
+          window.setTimeout(finishLoading, 220);
+        }
+      }, 220);
+      return () => window.clearInterval(iv);
     }
 
-    const proxy = { p: 0 };
+    const proxy = { p: 1 };
     const tl = gsap.timeline();
 
     tl.fromTo(
       logoRef.current,
       { scale: 0.78, opacity: 0, filter: "blur(6px)" },
-      { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.65, ease: "power3.out" }
+      { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }
     )
       .fromTo(
         titleRef.current,
@@ -53,14 +60,14 @@ export default function CinematicLoader() {
         proxy,
         {
           p: 100,
-          duration: 1.65,
-          ease: "power2.inOut",
-          onUpdate: () => setPct(Math.round(proxy.p)),
+          duration: 2.35,
+          ease: "power1.inOut",
+          onUpdate: () => setPct(Math.max(1, Math.round(proxy.p))),
         },
-        "-=0.2"
+        "-=0.15"
       )
       .to(rootRef.current, {
-        scale: 1.07,
+        scale: 1.06,
         opacity: 0,
         filter: "blur(8px)",
         duration: 0.55,
@@ -82,24 +89,24 @@ export default function CinematicLoader() {
       role="status"
       aria-label="Loading Raj Bisen Portfolio Journey"
     >
-      {/* Animated Highway Horizon & Gradually Appearing Dual Headlights */}
+      {/* Realistic Highway Horizon & Animated Road-Light Streaks */}
       <div
         className="loader-horizon-glow"
-        style={{ opacity: 0.18 + (pct / 100) * 0.82 }}
+        style={{ opacity: 0.24 + (pct / 100) * 0.76 }}
         aria-hidden="true"
       />
       <div
         className="loader-road-perspective"
-        style={{ opacity: 0.12 + (pct / 100) * 0.88 }}
+        style={{ opacity: 0.18 + (pct / 100) * 0.82 }}
         aria-hidden="true"
       >
         <div
           className="loader-headlight-cone left"
-          style={{ opacity: Math.min(1, pct / 55) }}
+          style={{ opacity: Math.min(1, pct / 46) }}
         />
         <div
           className="loader-headlight-cone right"
-          style={{ opacity: Math.min(1, pct / 55) }}
+          style={{ opacity: Math.min(1, pct / 46) }}
         />
         <div className="loader-lane-dashes" />
       </div>
@@ -120,7 +127,7 @@ export default function CinematicLoader() {
         ))}
       </div>
 
-      <div className="loader-center-stack">
+      <div className="loader-center-stack loader-glass-panel">
         <div ref={logoRef} className="loader-rb-badge">
           <svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
             <rect
@@ -129,8 +136,8 @@ export default function CinematicLoader() {
               width="60"
               height="60"
               rx="14"
-              fill="rgba(12,15,24,0.9)"
-              stroke="#f59e0b"
+              fill="rgba(14,16,28,0.92)"
+              stroke="#a855f7"
               strokeWidth="2.5"
             />
             <path
@@ -144,7 +151,7 @@ export default function CinematicLoader() {
             <path
               d="M35 20h6.8c3.8 0 6.4 2 6.4 5.3 0 3-1.9 4.8-5.1 5.4 3.8.6 6 2.9 6 6.4 0 4-3 6.9-7.4 6.9H35"
               fill="none"
-              stroke="#f59e0b"
+              stroke="#c084fc"
               strokeWidth="3.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -153,21 +160,15 @@ export default function CinematicLoader() {
         </div>
 
         <h1 ref={titleRef} className="loader-brand-title">
-          Preparing Raj&apos;s Journey...
+          Raj Bisen – Portfolio Journey
         </h1>
-        <p className="loader-status-line">
-          {pct < 38
-            ? "ILLUMINATING HIGHWAY & SUNSET HORIZON"
-            : pct < 75
-            ? "CALIBRATING PEARL WHITE THAR 4X4 COCKPIT"
-            : "MOUNTING 8 CAREER DESTINATIONS"}
-        </p>
+        <p className="loader-status-line">Preparing Your Career Journey...</p>
 
         <div className="loader-bar-shell">
-          <div className="loader-bar-fill" style={{ width: `${pct}%` }} />
+          <div className="loader-bar-fill purple" style={{ width: `${pct}%` }} />
         </div>
         <div className="loader-pct-row">
-          <span>CAREER JOURNEY PORTFOLIO</span>
+          <span>DREAM • LEARN • BUILD • ACHIEVE</span>
           <strong>{pct}%</strong>
         </div>
 

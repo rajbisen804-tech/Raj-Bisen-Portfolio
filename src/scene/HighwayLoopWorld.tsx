@@ -161,48 +161,51 @@ export default function HighwayLoopWorld() {
     };
 
     const treeData: Array<{ x: number; z: number; s: number; rot: number; tint: string }> = [];
-    const foliagePalette = ["#526c3b", "#627e43", "#476033", "#747c46", "#5d7345"];
-    for (let i = 0; i < 360; i++) {
+    const foliagePalette = ["#4d6738", "#5b7642", "#40582f", "#687b44", "#546b40"];
+    for (let i = 0; i < 340; i++) {
       const s = rand() * TRACK_LENGTH;
       const side = rand() < 0.5 ? -1 : 1;
-      const off = 15 + rand() * 58;
+      const off = 16.5 + rand() * 58;
       const p = sampleTrackAt(s, side * off).position;
-      if (distanceToRoadXZ(p.x, p.z) < 13.5) continue;
+      if (distanceToRoadXZ(p.x, p.z) < 15.0) continue;
       treeData.push({
         x: p.x,
         z: p.z,
-        s: 0.78 + rand() * 0.75,
+        s: 0.8 + rand() * 0.72,
         rot: rand() * Math.PI * 2,
         tint: foliagePalette[i % foliagePalette.length],
       });
     }
 
     const bushData: Array<{ x: number; z: number; s: number; tint: string }> = [];
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 460; i++) {
       const s = rand() * TRACK_LENGTH;
       const side = rand() < 0.5 ? -1 : 1;
-      const off = 8.8 + rand() * 14;
+      const off = 10.6 + rand() * 14;
       const p = sampleTrackAt(s, side * off).position;
-      if (distanceToRoadXZ(p.x, p.z) < 8.4) continue;
+      if (distanceToRoadXZ(p.x, p.z) < 10.2) continue;
       bushData.push({
         x: p.x,
         z: p.z,
-        s: 0.55 + rand() * 0.9,
+        s: 0.5 + rand() * 0.7,
         tint: foliagePalette[(i + 2) % foliagePalette.length],
       });
     }
 
-    // Distant Horizon City Skyline Towers silhouetted against Sunset Sky
+    // Distant Horizon City Skyline Towers strictly far outside the expressway loop
     const skylineData: Array<{ x: number; z: number; w: number; h: number; d: number }> = [];
-    for (let i = 0; i < 42; i++) {
-      const ang = -0.9 + (i / 42) * 2.4;
-      const dist = 240 + (i % 4) * 32;
+    for (let i = 0; i < 46; i++) {
+      const ang = (i / 46) * Math.PI * 2;
+      const dist = 325 + (i % 4) * 34;
+      const sx = Math.cos(ang) * dist;
+      const sz = Math.sin(ang) * dist + 25;
+      if (distanceToRoadXZ(sx, sz) < 85) continue;
       skylineData.push({
-        x: Math.cos(ang) * dist,
-        z: Math.sin(ang) * dist - 45,
-        w: 9 + (i % 5) * 4.5,
-        h: 24 + ((i * 11) % 52),
-        d: 9 + (i % 3) * 4,
+        x: sx,
+        z: sz,
+        w: 11 + (i % 5) * 4.5,
+        h: 26 + ((i * 11) % 54),
+        d: 11 + (i % 3) * 4,
       });
     }
 
@@ -462,26 +465,26 @@ export default function HighwayLoopWorld() {
         <meshBasicMaterial color="#fde047" />
       </instancedMesh>
 
-      {/* Start/Origin Metallic Expressway Gantry Arch */}
+      {/* Roadside Origin Mileposts cleanly outside guardrails (highway completely clear ahead!) */}
       <group
         position={[startGate.position.x, 0, startGate.position.z]}
         rotation={[0, startGate.headingY, 0]}
       >
-        <mesh position={[-7.6, 4.1, 0]} castShadow={allowShadows}>
-          <cylinderGeometry args={[0.22, 0.28, 8.2, 10]} />
+        <mesh position={[-9.8, 1.4, 0]} castShadow={allowShadows}>
+          <cylinderGeometry args={[0.14, 0.18, 2.8, 10]} />
           <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.32} />
         </mesh>
-        <mesh position={[7.6, 4.1, 0]} castShadow={allowShadows}>
-          <cylinderGeometry args={[0.22, 0.28, 8.2, 10]} />
+        <mesh position={[-9.8, 2.8, 0]}>
+          <sphereGeometry args={[0.24, 12, 10]} />
+          <meshBasicMaterial color="#a855f7" />
+        </mesh>
+        <mesh position={[9.8, 1.4, 0]} castShadow={allowShadows}>
+          <cylinderGeometry args={[0.14, 0.18, 2.8, 10]} />
           <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.32} />
         </mesh>
-        <mesh position={[0, 7.6, 0]}>
-          <boxGeometry args={[15.8, 0.52, 0.45]} />
-          <meshStandardMaterial color="#475569" metalness={0.78} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 7.2, 0.26]}>
-          <boxGeometry args={[10.5, 1.45, 0.12]} />
-          <meshStandardMaterial color="#064e3b" roughness={0.5} />
+        <mesh position={[9.8, 2.8, 0]}>
+          <sphereGeometry args={[0.24, 12, 10]} />
+          <meshBasicMaterial color="#a855f7" />
         </mesh>
       </group>
 
@@ -509,21 +512,21 @@ export default function HighwayLoopWorld() {
         </group>
       ))}
 
-      {/* Organic Instanced Roadside Trees & Wild Brush */}
+      {/* Smooth Organic Deciduous Roadside Trees & Ground Shrubs */}
       <instancedMesh
         ref={treeTrunkRef}
         args={[undefined, undefined, trees.length]}
         castShadow={allowShadows}
       >
-        <cylinderGeometry args={[0.2, 0.34, 3.1, 7]} />
-        <meshStandardMaterial color="#3c2d22" roughness={0.94} />
+        <cylinderGeometry args={[0.16, 0.3, 3.2, 10]} />
+        <meshStandardMaterial color="#423326" roughness={0.94} />
       </instancedMesh>
       <instancedMesh
         ref={canopyBottomRef}
         args={[undefined, undefined, trees.length]}
         castShadow={allowShadows}
       >
-        <icosahedronGeometry args={[2.15, 2]} />
+        <sphereGeometry args={[1.95, 14, 10]} />
         <meshStandardMaterial roughness={0.86} metalness={0.04} />
       </instancedMesh>
       <instancedMesh
@@ -531,14 +534,14 @@ export default function HighwayLoopWorld() {
         args={[undefined, undefined, trees.length]}
         castShadow={allowShadows}
       >
-        <icosahedronGeometry args={[1.68, 2]} />
+        <sphereGeometry args={[1.5, 14, 10]} />
         <meshStandardMaterial roughness={0.84} metalness={0.04} />
       </instancedMesh>
       <instancedMesh
         ref={bushRef}
         args={[undefined, undefined, bushes.length]}
       >
-        <icosahedronGeometry args={[0.92, 1]} />
+        <sphereGeometry args={[0.85, 10, 8]} />
         <meshStandardMaterial roughness={0.92} />
       </instancedMesh>
     </group>

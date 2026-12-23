@@ -91,10 +91,10 @@ export default function DriveHud({ onOpenResume }: { onOpenResume: () => void })
               cycleCameraMode();
               e.currentTarget.blur();
             }}
-            title="Switch Camera View (Key: C)"
+            title="Switch between Exterior, Cockpit, and Cinematic View (Key: C)"
           >
             <Camera size={14} />
-            <span className="hide-sm">VIEW: {cameraMode.toUpperCase()}</span>
+            <span className="hide-sm">CAMERA: {cameraMode.toUpperCase()}</span>
           </button>
         </div>
 
@@ -257,10 +257,19 @@ export default function DriveHud({ onOpenResume }: { onOpenResume: () => void })
             </div>
 
             <div className="settings-row">
-              <span>Camera [C]</span>
-              <button type="button" className="settings-opt active" onClick={cycleCameraMode}>
-                {cameraMode.toUpperCase()}
-              </button>
+              <span>Camera View [C]</span>
+              <div className="settings-pills">
+                {(["exterior", "cockpit", "cinematic"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`settings-opt ${cameraMode === m ? "active" : ""}`}
+                    onClick={() => useDriveStore.setState({ cameraMode: m })}
+                  >
+                    {m.charAt(0).toUpperCase() + m.slice(1)}
+                  </button>
+                ))}
+              </div>
             </div>
           </motion.div>
         )}

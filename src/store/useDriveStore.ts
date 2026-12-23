@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { HIGHWAY_STOPS, type StopId } from "../data/portfolio";
 
-export type CameraMode = "cockpit" | "chase" | "hood" | "cinematic";
+export type CameraMode = "exterior" | "cockpit" | "cinematic";
 export type ViewMode = "drive" | "list";
 export type QualityMode = "low" | "medium" | "high";
 export type AtmosphereMode = "sunset" | "night";
@@ -74,8 +74,8 @@ interface DriveStore {
   updateTelemetry: (next: Partial<LoopTelemetry>) => void;
 }
 
-// First-person RHD cockpit is the default camera per Master Redesign!
-const CAMERA_CYCLE: CameraMode[] = ["cockpit", "chase", "hood", "cinematic"];
+// Exterior hood/chase view is default on Start Journey; Cockpit & Cinematic switchable anytime
+const CAMERA_CYCLE: CameraMode[] = ["exterior", "cockpit", "cinematic"];
 const QUALITY_CYCLE: QualityMode[] = ["low", "medium", "high"];
 
 export const useDriveStore = create<DriveStore>((set, get) => ({
@@ -84,7 +84,7 @@ export const useDriveStore = create<DriveStore>((set, get) => ({
   viewMode: "drive",
   quality: "medium", // Crisp balanced default on normal laptops, upgradeable to High or Low
   atmosphere: "sunset",
-  cameraMode: "cockpit",
+  cameraMode: "exterior",
   webglFailed: false,
   soundMuted: true,
   indicators: "off",

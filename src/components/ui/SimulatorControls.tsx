@@ -101,8 +101,8 @@ export default function SimulatorControls() {
             <path d="M 22 86 L 68 90 L 112 90 L 158 86" stroke="#475569" strokeWidth="15" strokeLinecap="round" />
             <path d="M 90 92 L 90 162" stroke="#334155" strokeWidth="17" strokeLinecap="round" />
             <circle cx="90" cy="90" r="28" fill="#0d1017" stroke="#f59e0b" strokeWidth="2.4" />
-            <text x="90" y="96" textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="800">
-              THAR
+            <text x="90" y="96" textAnchor="middle" fill="#f8fafc" fontSize="14" fontWeight="800">
+              RB
             </text>
           </svg>
         </div>

@@ -1,16 +1,17 @@
 import * as THREE from "three";
 import { HIGHWAY_STOPS, type StopId } from "../data/portfolio";
 
-// Expanded scenic closed-loop Indian expressway circuit (~1.45x scale for spacious stops & sweeping bends)
+// Wide sweeping non-pinching scenic expressway loop (~180m-235m radial clearance)
 const TRACK_WAYPOINTS = [
-  [0, 0],
-  [128, -28],
-  [195, 82],
-  [92, 175],
-  [0, 115],
-  [-128, 185],
-  [-192, 46],
-  [-102, -88],
+  [0, -145],
+  [145, -135],
+  [240, -15],
+  [210, 125],
+  [68, 200],
+  [-95, 190],
+  [-225, 88],
+  [-215, -58],
+  [-115, -148],
 ].map(([x, z]) => new THREE.Vector3(x, 0, z));
 
 export const TRACK_CURVE = new THREE.CatmullRomCurve3(TRACK_WAYPOINTS, true);
@@ -82,7 +83,8 @@ export const STOP_PLACEMENTS: StopTrackPlacement[] = HIGHWAY_STOPS.map(
       subtitle: stop.subtitle,
       accent: stop.accent,
       s,
-      point: sampleTrackAt(s, 12.6),
+      // Place buildings cleanly on the wide exterior countryside edge (-23.5m off centerline)
+      point: sampleTrackAt(s, -23.5),
     };
   }
 );

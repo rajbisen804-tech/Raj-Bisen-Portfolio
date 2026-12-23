@@ -82,7 +82,7 @@ export default function StartOverlay() {
                 </div>
 
                 <p className="intro-subtle-hint">
-                  W / ↑ Accelerate · S / ↓ / Space Brake · A / D Steer · C Camera
+                  W / ↑ Accelerate · S / ↓ / Space Brake · A / D Steer · C Exterior / Cockpit / Cinematic
                 </p>
               </div>
             </div>

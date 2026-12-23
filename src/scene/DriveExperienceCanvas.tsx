@@ -43,6 +43,7 @@ function DriveLoopController() {
 
   const camBackRef = useRef(new THREE.Vector3());
   const camLookRef = useRef(new THREE.Vector3());
+  const camInitRef = useRef(false);
 
   const { camera } = useThree();
 
@@ -147,38 +148,43 @@ function DriveLoopController() {
       braking: controls.down,
     });
 
-    // Camera Views: Cockpit (DEFAULT Pearl White Thar 4x4) | Chase | Hood | Cinematic
+    // Camera Views: Exterior (DEFAULT Hood-Level 3rd-Person Chase) | Cockpit | Cinematic
     if (cameraMode === "cockpit" && carRef.current) {
-      const eye = new THREE.Vector3(-0.4, 1.5, -0.04).applyMatrix4(carRef.current.matrixWorld);
-      const look = new THREE.Vector3(-0.32 + steerRef.current * 0.35, 1.32, 28).applyMatrix4(
+      const eye = new THREE.Vector3(-0.38, 1.15, -0.06).applyMatrix4(carRef.current.matrixWorld);
+      const look = new THREE.Vector3(-0.32 + steerRef.current * 0.35, 1.0, 28).applyMatrix4(
         carRef.current.matrixWorld
       );
       camera.position.copy(eye);
       camera.lookAt(look);
-    } else if (cameraMode === "hood" && carRef.current) {
-      const eye = new THREE.Vector3(0, 1.46, 1.12).applyMatrix4(carRef.current.matrixWorld);
-      const look = new THREE.Vector3(steerRef.current * 0.35, 1.28, 30).applyMatrix4(
-        carRef.current.matrixWorld
-      );
-      camera.position.copy(eye);
-      camera.lookAt(look);
+      camInitRef.current = true;
     } else if (cameraMode === "cinematic") {
       const angle = state.clock.elapsedTime * 0.42;
       camBackRef.current
         .copy(position)
-        .addScaledVector(tangent, -8 + Math.cos(angle) * 5);
-      camBackRef.current.x += Math.sin(angle) * 6.5;
-      camBackRef.current.y = 4.4;
-      camera.position.lerp(camBackRef.current, 1 - Math.pow(0.02, dt));
+        .addScaledVector(tangent, -7.5 + Math.cos(angle) * 4.8);
+      camBackRef.current.x += Math.sin(angle) * 6.2;
+      camBackRef.current.y = 3.8;
+      if (!camInitRef.current) {
+        camera.position.copy(camBackRef.current);
+        camInitRef.current = true;
+      } else {
+        camera.position.lerp(camBackRef.current, 1 - Math.pow(0.02, dt));
+      }
       camLookRef.current.copy(position).addScaledVector(tangent, 6);
-      camLookRef.current.y = 1.6;
+      camLookRef.current.y = 1.2;
       camera.lookAt(camLookRef.current);
     } else {
-      camBackRef.current.copy(position).addScaledVector(tangent, -12.5);
-      camBackRef.current.y = 5.6;
-      camera.position.lerp(camBackRef.current, 1 - Math.pow(0.01, dt));
-      camLookRef.current.copy(position).addScaledVector(tangent, 9.5);
-      camLookRef.current.y = 1.65;
+      // Exterior Default: Third-person / Hood-level chase framing the Pearl White sedan & sculpted front hood over the open highway ahead
+      camBackRef.current.copy(position).addScaledVector(tangent, -4.85);
+      camBackRef.current.y = 2.08;
+      if (!camInitRef.current) {
+        camera.position.copy(camBackRef.current);
+        camInitRef.current = true;
+      } else {
+        camera.position.lerp(camBackRef.current, 1 - Math.pow(0.008, dt));
+      }
+      camLookRef.current.copy(position).addScaledVector(tangent, 26);
+      camLookRef.current.y = 1.02;
       camera.lookAt(camLookRef.current);
     }
 

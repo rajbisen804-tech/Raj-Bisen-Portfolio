@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { TRACK_LENGTH, sampleTrackAt } from "./trackCurve";
@@ -6,46 +6,79 @@ import { TRACK_LENGTH, sampleTrackAt } from "./trackCurve";
 interface TrafficVehicleSpec {
   sInit: number;
   laneOffset: number;
-  speed: number; // +forward along track or -oncoming
+  speed: number;
   bodyColor: string;
-  isVan: boolean;
 }
 
 const TRAFFIC_ROSTER: TrafficVehicleSpec[] = [
-  { sInit: 80, laneOffset: -3.1, speed: -17.5, bodyColor: "#d4d8df", isVan: false },
-  { sInit: 245, laneOffset: -3.1, speed: -19.0, bodyColor: "#334155", isVan: false },
-  { sInit: 430, laneOffset: -3.2, speed: -15.0, bodyColor: "#cbd5e1", isVan: true },
-  { sInit: 640, laneOffset: -3.1, speed: -18.2, bodyColor: "#7c2d12", isVan: false },
-  { sInit: 165, laneOffset: 3.0, speed: 12.5, bodyColor: "#e2e8f0", isVan: false },
-  { sInit: 520, laneOffset: 3.0, speed: 13.8, bodyColor: "#475569", isVan: true },
+  { sInit: 95, laneOffset: -3.2, speed: -17.5, bodyColor: "#cbd5e1" },
+  { sInit: 265, laneOffset: -3.2, speed: -19.0, bodyColor: "#334155" },
+  { sInit: 465, laneOffset: -3.2, speed: -16.0, bodyColor: "#e2e8f0" },
+  { sInit: 685, laneOffset: -3.2, speed: -18.2, bodyColor: "#475569" },
+  { sInit: 185, laneOffset: 3.1, speed: 13.0, bodyColor: "#94a3b8" },
+  { sInit: 545, laneOffset: 3.1, speed: 14.2, bodyColor: "#1e293b" },
 ];
 
 export default function MovingTraffic() {
   const groupRefs = useRef<Array<THREE.Group | null>>([]);
   const progressRefs = useRef<number[]>(TRAFFIC_ROSTER.map((v) => v.sInit));
 
-  const sedanBodyGeo = useMemo(() => {
+  const { sedanBodyGeo, cabinGeo } = useMemo(() => {
     const sh = new THREE.Shape();
-    sh.moveTo(-2.0, 0.34);
-    sh.lineTo(-2.05, 0.86);
-    sh.lineTo(-1.35, 1.32);
-    sh.lineTo(0.4, 1.34);
-    sh.lineTo(0.92, 0.92);
-    sh.lineTo(2.05, 0.78);
-    sh.lineTo(2.02, 0.34);
+    sh.moveTo(-2.05, 0.28);
+    sh.splineThru([
+      new THREE.Vector2(-2.14, 0.64),
+      new THREE.Vector2(-1.68, 0.92),
+      new THREE.Vector2(-0.68, 1.3),
+      new THREE.Vector2(0.32, 1.32),
+      new THREE.Vector2(0.86, 0.9),
+      new THREE.Vector2(2.02, 0.72),
+      new THREE.Vector2(2.16, 0.44),
+      new THREE.Vector2(2.08, 0.26),
+    ]);
     sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, {
-      depth: 1.78,
+
+    const bGeo = new THREE.ExtrudeGeometry(sh, {
+      depth: 1.76,
+      curveSegments: 16,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.06,
+      bevelThickness: 0.07,
+    });
+    bGeo.translate(0, 0, -1.76 / 2);
+    bGeo.rotateY(-Math.PI / 2);
+
+    const cShape = new THREE.Shape();
+    cShape.moveTo(-1.58, 0.9);
+    cShape.splineThru([
+      new THREE.Vector2(-0.66, 1.32),
+      new THREE.Vector2(0.28, 1.33),
+      new THREE.Vector2(0.84, 0.9),
+    ]);
+    cShape.closePath();
+    const cGeo = new THREE.ExtrudeGeometry(cShape, {
+      depth: 1.5,
+      curveSegments: 14,
       bevelEnabled: true,
       bevelSegments: 2,
       steps: 1,
-      bevelSize: 0.05,
-      bevelThickness: 0.06,
+      bevelSize: 0.03,
+      bevelThickness: 0.04,
     });
-    g.translate(0, 0, -1.78 / 2);
-    g.rotateY(-Math.PI / 2);
-    return g;
+    cGeo.translate(0, 0, -1.5 / 2);
+    cGeo.rotateY(-Math.PI / 2);
+
+    return { sedanBodyGeo: bGeo, cabinGeo: cGeo };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      sedanBodyGeo.dispose();
+      cabinGeo.dispose();
+    };
+  }, [sedanBodyGeo, cabinGeo]);
 
   useFrame((_, delta) => {
     const dt = Math.min(0.05, delta);
@@ -63,7 +96,6 @@ export default function MovingTraffic() {
 
       const samp = sampleTrackAt(nextS, spec.laneOffset);
       meshGrp.position.copy(samp.position);
-      // Oncoming vehicles face opposite direction (+Math.PI)
       meshGrp.rotation.y = samp.headingY + (spec.speed < 0 ? Math.PI : 0);
     }
   });
@@ -77,62 +109,42 @@ export default function MovingTraffic() {
             groupRefs.current[idx] = el;
           }}
         >
-          {v.isVan ? (
-            <group>
-              <mesh position={[0, 1.28, -0.2]} castShadow>
-                <boxGeometry args={[2.0, 1.65, 4.6]} />
-                <meshStandardMaterial color={v.bodyColor} roughness={0.42} metalness={0.35} />
-              </mesh>
-              <mesh position={[0, 1.05, 2.3]} castShadow>
-                <boxGeometry args={[1.92, 1.1, 1.1]} />
-                <meshStandardMaterial color="#cbd5e1" roughness={0.4} metalness={0.3} />
-              </mesh>
-            </group>
-          ) : (
-            <mesh geometry={sedanBodyGeo} castShadow>
-              <meshPhysicalMaterial
-                color={v.bodyColor}
-                metalness={0.55}
-                roughness={0.22}
-                clearcoat={0.85}
-              />
-            </mesh>
-          )}
-
-          {/* Windows Band */}
-          <mesh position={[0, 1.12, -0.25]}>
-            <boxGeometry args={[1.82, 0.36, 1.8]} />
-            <meshStandardMaterial color="#182230" roughness={0.12} metalness={0.6} />
+          <mesh geometry={sedanBodyGeo} castShadow>
+            <meshPhysicalMaterial
+              color={v.bodyColor}
+              metalness={0.62}
+              roughness={0.18}
+              clearcoat={0.9}
+            />
           </mesh>
 
-          {/* Wheels */}
+          <mesh geometry={cabinGeo}>
+            <meshPhysicalMaterial color="#0b111c" roughness={0.08} metalness={0.4} clearcoat={1} />
+          </mesh>
+
           {[
-            [-0.9, 0.36, 1.3],
-            [0.9, 0.36, 1.3],
-            [-0.9, 0.36, -1.3],
-            [0.9, 0.36, -1.3],
+            [-0.9, 0.35, 1.32],
+            [0.9, 0.35, 1.32],
+            [-0.9, 0.35, -1.32],
+            [0.9, 0.35, -1.32],
           ].map(([wx, wy, wz], wIdx) => (
             <mesh key={wIdx} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.36, 0.36, 0.25, 14]} />
+              <cylinderGeometry args={[0.35, 0.35, 0.24, 16]} />
               <meshStandardMaterial color="#14161a" roughness={0.85} />
             </mesh>
           ))}
 
-          {/* Headlights (+Z front of vehicle) & Taillights (-Z rear) */}
-          <mesh position={[-0.64, 0.65, 2.12]}>
-            <boxGeometry args={[0.3, 0.14, 0.06]} />
-            <meshBasicMaterial color="#fef3c7" />
+          {/* Headlights (+Z front) & Taillights (-Z rear) */}
+          <mesh position={[-0.68, 0.58, 2.18]}>
+            <boxGeometry args={[0.3, 0.09, 0.06]} />
+            <meshBasicMaterial color="#fef9c3" />
           </mesh>
-          <mesh position={[0.64, 0.65, 2.12]}>
-            <boxGeometry args={[0.3, 0.14, 0.06]} />
-            <meshBasicMaterial color="#fef3c7" />
+          <mesh position={[0.68, 0.58, 2.18]}>
+            <boxGeometry args={[0.3, 0.09, 0.06]} />
+            <meshBasicMaterial color="#fef9c3" />
           </mesh>
-          <mesh position={[-0.64, 0.68, -2.08]}>
-            <boxGeometry args={[0.32, 0.12, 0.06]} />
-            <meshBasicMaterial color="#ef4444" />
-          </mesh>
-          <mesh position={[0.64, 0.68, -2.08]}>
-            <boxGeometry args={[0.32, 0.12, 0.06]} />
+          <mesh position={[0, 0.72, -2.18]}>
+            <boxGeometry args={[1.6, 0.06, 0.06]} />
             <meshBasicMaterial color="#ef4444" />
           </mesh>
         </group>
