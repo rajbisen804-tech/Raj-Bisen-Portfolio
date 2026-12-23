@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Drive</title>
+<style>
+:root{--ink:#1d2430;--paper:#fffdf6;--stone:#ffc928}
+*{box-sizing:border-box;margin:0}
+body{overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#9bd7f5}
+button{font:600 15px inherit;font-family:inherit;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;touch-action:none;user-select:none}
+button:focus-visible{outline:3px solid #e4572e}
+.go{background:var(--stone)}
+nav{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+.card{position:fixed;background:var(--paper);border:3px solid var(--ink);border-top:18px solid var(--stone);border-radius:28px 28px 10px 10px;padding:22px;max-height:75vh;overflow:auto}
+#panel{right:16px;top:110px;width:min(340px,calc(100% - 32px))}
+#start,#list{left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,92%)}
+h1{font-size:30px}h2{font-size:22px}p,ul{margin:10px 0;line-height:1.5}ul{padding-left:18px}
+#speed{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-weight:700;background:var(--paper);padding:6px 12px;border-radius:8px}
+.pad{position:fixed;bottom:16px;display:flex;gap:8px}.pad button{min-width:56px;height:56px}
+[hidden]{display:none!important}
+</style></head><body>
+<nav id="nav"></nav>
+<div id="speed">0 km/h</div>
+<div class="pad" style="left:12px"><button data-k="left" aria-label="Left">◀</button><button data-k="right" aria-label="Right">▶</button></div>
+<div class="pad" style="right:12px"><button data-k="down">Brake</button><button data-k="up" class="go">Gas</button></div>
+<div id="panel" class="card" hidden></div>
+<div id="list" class="card" hidden></div>
+<div id="start" class="card">
+  <h1>Aapka Naam ka safar</h1>
+  <p>Gaadi chalaiye aur har milestone par mera kaam dekhiye.</p>
+  <p>Arrow keys ya WASD se drive karein, Space se brake. Upar kisi stop par click karenge to gaadi khud le jayegi.</p>
+  <button class="go" id="begin">Drive shuru karein</button> <button id="simple">Seedha list dekhein</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const STOPS=[
+ {name:"About",text:"Main ek developer hoon. Yahan 2–3 line ka intro likhein.",items:["City","Role","Experience"]},
+ {name:"Skills",text:"Jin tools par aap kaam karte hain.",items:["HTML, CSS, JavaScript","React","Three.js"]},
+ {name:"Projects",text:"Apne sabse achhe projects.",items:["Project 1: kya banaya","Project 2: kya result mila","Project 3: live link"]},
+ {name:"Experience",text:"Kaam aur padhai ka safar.",items:["2025: Job / Internship","2023: Degree"]},
+ {name:"Contact",text:"Saath kaam karna hai? Likhiye.",items:["you@example.com","GitHub","LinkedIn"]}
+];
+const $=id=>document.getElementById(id);
+const html=s=>`<h2>${s.name}</h2><p>${s.text}</p><ul>${s.items.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd7f5);scene.fog=new THREE.Fog(0x9bd7f5,90,260);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x557744,.9));
+const sun=new THREE.DirectionalLight(0xffeecc,.6);sun.position.set(40,60,20);scene.add(sun);
+
+const mat=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide});
+function mesh(geo,c,x,y,z,parent=scene){const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);parent.add(m);return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+mesh(new THREE.PlaneGeometry(900,900),0x76b05a,0,-.1,0).rotation.x=-Math.PI/2;
+
+const curve=new THREE.CatmullRomCurve3([[0,0],[90,-20],[130,60],[60,120],[0,80],[-90,130],[-130,30],[-70,-60]].map(p=>new THREE.Vector3(p[0],0,p[1])),true);
+const L=curve.getLength();
+function at(s,off){const u=((s/L)%1+1)%1,p=curve.getPointAt(u),t=curve.getTangentAt(u);p.x+=-t.z*off;p.z+=t.x*off;return{p,t}}
+const v=[],N=600;
+for(let i=0;i<N;i++){const a=i/N*L,b=(i+1)/N*L;[[a,-6],[a,6],[b,-6],[b,-6],[a,6],[b,6]].forEach(([s,o])=>{const q=at(s,o).p;v.push(q.x,0,q.z)})}
+const rg=new THREE.BufferGeometry();rg.setAttribute("position",new THREE.Float32BufferAttribute(v,3));rg.computeVertexNormals();mesh(rg,0x3a3e47,0,0,0);
+for(let s=0;s<L;s+=8){const{p,t}=at(s,0);mesh(box(.25,.05,3),0xffffff,p.x,.05,p.z).rotation.y=Math.atan2(t.x,t.z)}
+for(let i=0;i<220;i++){const{p}=at(Math.random()*L,(Math.random()<.5?-1:1)*(14+Math.random()*30));
+ let near=false;for(let s=0;s<L;s+=6){if(at(s,0).p.distanceTo(p)<10){near=true;break}}if(near)continue;
+ mesh(box(.6,2,.6),0x7a5230,p.x,1,p.z);mesh(new THREE.ConeGeometry(2,4.5,7),0x2f7d46,p.x,4,p.z)}
+
+STOPS.forEach((st,i)=>{st.s=L*(i+.5)/STOPS.length;const{p,t}=at(st.s,9);
+ const g=new THREE.Group();g.position.copy(p);g.rotation.y=Math.atan2(t.x,t.z)+Math.PI;scene.add(g);
+ mesh(box(4,3,1),0xfffdf6,0,1.5,0,g);mesh(new THREE.CylinderGeometry(2,2,1,24),0xffc928,0,3,0,g).rotation.x=Math.PI/2;
+ const c=document.createElement("canvas");c.width=512;c.height=128;const x=c.getContext("2d");
+ x.fillStyle="#1d2430";x.fillRect(0,0,512,128);x.fillStyle="#fff";x.font="bold 64px sans-serif";x.textAlign="center";x.fillText(st.name,256,86);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.position.set(0,7.5,0);sp.scale.set(8,2,1);g.add(sp);
+ const b=document.createElement("button");b.textContent=st.name;b.onclick=()=>{begin();target=i;dismissed=-1;b.blur()};$("nav").appendChild(b)});
+
+const car=new THREE.Group();scene.add(car);
+mesh(box(2.4,.8,4.4),0xe4572e,0,1,0,car);mesh(box(2.1,.8,2.2),0xfffdf6,0,1.8,-.3,car);mesh(box(2.15,.5,1.6),0x35506b,0,1.85,-.3,car);
+const wheels=[];for(const x of[-1.25,1.25])for(const z of[-1.4,1.4]){const w=new THREE.Group();w.position.set(x,.6,z);car.add(w);mesh(new THREE.CylinderGeometry(.6,.6,.45,12),0x15181d,0,0,0,w).rotation.z=Math.PI/2;mesh(box(.5,.7,.15),0xcccccc,0,0,0,w);wheels.push(w)}
+for(const x of[-.7,.7])mesh(box(.45,.3,.1),0xffe9a0,x,1.05,2.23,car);
+
+let s=0,off=2,speed=0,target=-1,dismissed=-1,shown=-1,started=false;
+const keys={},map={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",Space:"down",ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
+addEventListener("keydown",e=>{if(map[e.code]&&started){keys[map[e.code]]=true;e.preventDefault()}});
+addEventListener("keyup",e=>{keys[map[e.code]]=false});
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false});
+document.querySelectorAll("[data-k]").forEach(b=>{b.onpointerdown=()=>{begin();keys[b.dataset.k]=true};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=false});
+function begin(){started=true;$("start").hidden=$("list").hidden=true}
+$("begin").onclick=()=>{begin();$("begin").blur()};
+$("simple").onclick=()=>{$("start").hidden=true;$("list").hidden=false;$("list").innerHTML=STOPS.map(html).join("")+'<button class="go" onclick="begin()">Drive karein</button>'};
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+
+const clock=new THREE.Clock(),look=new THREE.Vector3();
+(function loop(){
+ requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+ if(keys.up||keys.down||keys.left||keys.right)target=-1;
+ if(target>=0){let d=(STOPS[target].s-s%L+L)%L;if(d>L-2)d=0;speed=Math.min(40,d*.9);off+=(2-off)*dt*2;if(d<.6){speed=0;target=-1}}
+ else{speed+=((keys.up?32:0)-(keys.down?45:0))*dt;speed*=1-.6*dt;speed=Math.max(0,Math.min(35,speed));
+  off=Math.max(-4.5,Math.min(4.5,off+((keys.right?1:0)-(keys.left?1:0))*7*dt*Math.min(1,speed/8)))}
+ s=(s+speed*dt)%L;
+ const{p,t}=at(s,off);car.position.copy(p);car.rotation.y=Math.atan2(t.x,t.z)+((keys.left?1:0)-(keys.right?1:0))*.12;
+ wheels.forEach(w=>w.rotation.x+=speed*dt/.6);
+ const back=p.clone().addScaledVector(t,-13);back.y=7;
+ cam.position.lerp(back,1-Math.pow(.01,dt));look.copy(p).addScaledVector(t,8);look.y=1.5;cam.lookAt(look);
+ const near=STOPS.findIndex(st=>Math.abs(st.s-s)<12);
+ if(near<0)dismissed=-1;
+ const show=started&&near>=0&&speed<14&&near!==dismissed?near:-1;
+ if(show!==shown){shown=show;const el=$("panel");el.hidden=show<0;if(show>=0){el.innerHTML=html(STOPS[show])+'<button>Band karein</button>';el.querySelector("button").onclick=()=>dismissed=show}}
+ $("speed").textContent=Math.round(speed*3)+" km/h";
+ ren.render(scene,cam);
+})();
+</script></body></html>
